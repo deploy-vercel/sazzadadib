@@ -1,0 +1,108 @@
+/* The stream moves with the page: scrolling plays it, so it never runs by itself.
+   Without support for scroll-driven animations it is a still at --still seconds. */
+
+.figure {
+  --unit: max(0.68rem, 1.15vw);
+  --now-at: 80%;
+  view-timeline: --stream block;
+}
+
+@media (width >= 64rem) {
+  .figure {
+    --now-at: var(--split);
+  }
+}
+
+.lane {
+  display: grid;
+  grid-template-columns: var(--now-at) minmax(0, 1fr);
+}
+
+.past,
+.future {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Both tracks start at the "now" line and are pulled to the left, second by second */
+.track {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  transform: translateX(calc(var(--still) * var(--unit) * -1));
+}
+.past .track {
+  left: 100%;
+}
+
+.at {
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--start) * var(--unit));
+  width: calc(var(--length) * var(--unit));
+}
+
+.action {
+  background-color: var(--now);
+  color: var(--on-now);
+}
+.action[data-done='true'] {
+  background-color: var(--well);
+  color: var(--soft);
+}
+
+.bell {
+  transform-origin: 50% 100%;
+}
+.bell[data-done='false'] {
+  opacity: 0;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .track {
+      animation: play linear both;
+      animation-timeline: --stream;
+      animation-range: cover;
+    }
+    .action {
+      animation: settle linear both;
+      animation-timeline: --stream;
+      animation-range: cover calc(var(--p) * 100%) cover calc(var(--p) * 100% + 3%);
+    }
+    .bell {
+      animation: remember linear both;
+      animation-timeline: --stream;
+      animation-range: cover calc(var(--p) * 100%) cover calc(var(--p) * 100% + 7%);
+    }
+  }
+}
+
+@keyframes play {
+  from {
+    transform: translateX(calc(var(--first) * var(--unit) * -1));
+  }
+  to {
+    transform: translateX(calc(var(--last) * var(--unit) * -1));
+  }
+}
+@keyframes settle {
+  from {
+    background-color: var(--now);
+    color: var(--on-now);
+  }
+  to {
+    background-color: var(--well);
+    color: var(--soft);
+  }
+}
+@keyframes remember {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
